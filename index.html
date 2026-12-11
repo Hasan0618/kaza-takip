@@ -536,6 +536,8 @@ const PAGES = {
       <button class="mi" data-a="go" data-p="sessions"><span class="e">👥</span><span class="t">Oturumlar<small>Farklı kişiler için ayrı takvimler (${db.profiles.length})</small></span>›</button>
       <button class="mi" data-a="go" data-p="backup"><span class="e">💾</span><span class="t">Yedekleme<small>Verilerini dosyaya kaydet / geri yükle</small></span>›</button>
       <button class="mi" data-a="go" data-p="install"><span class="e">📱</span><span class="t">Ana ekrana ekle<small>Uygulama gibi tam ekran kullan</small></span>›</button>
+      <button class="mi" data-a="go" data-p="about"><span class="e">🤲</span><span class="t">Hakkında<small>Bu uygulama neden yapıldı?</small></span>›</button>
+      <button class="mi" data-a="go" data-p="reset" style="color:var(--danger)"><span class="e">⚠️</span><span class="t">Takvimi sıfırla<small>“${esc(P().name)}” takviminin tüm verilerini sil</small></span>›</button>
       <p class="hint" style="text-align:center;margin-top:16px">Kaza Takip · Veriler yalnızca bu telefonda saklanır.</p>`, true];
   },
   cal() {
@@ -615,6 +617,28 @@ const PAGES = {
       <button class="primary" data-a="exp">Yedek dosyasını indir</button></div>
       <div class="sec"><h3>Yedekten geri yükle</h3><p class="hint" style="margin:0 0 12px">Dikkat: mevcut tüm verilerin yerine yedekteki veriler gelir.</p>
       <label class="secondary" style="display:block">Yedek dosyası seç<input type="file" id="impF" accept=".json,application/json" class="hidden"></label></div>`, true];
+  },
+  about() {
+    return ['Hakkında', `<div class="sec" style="text-align:center;padding:22px 18px">
+      <img src="icons/icon-192.png" alt="" style="width:72px;height:72px;border-radius:20px">
+      <h3 style="margin:10px 0 0;color:var(--text);font-size:18px">Kaza Takip</h3></div>
+      <div class="sec" style="line-height:1.65;font-size:16px">
+      <p style="margin:0 0 12px">Selâmün aleyküm arkadaşlar, ben <b>Hüseyin</b>.</p>
+      <p style="margin:0 0 12px">Bu uygulamayı önce kendi ihtiyacım için yaptım. Çok işime yaradığını görünce, başkalarının da ondan faydalanabileceğini düşündüm.</p>
+      <p style="margin:0 0 12px">Hem yaşı ilerlemiş büyüklerimize kolaylık olsun, hem de kaza takibi sade ve biraz daha teşvik edici olsun diye hazırladım.</p>
+      <p style="margin:0">Allah hepimize kazalarımızın tamamını eda etmeyi ve O’nun huzuruna tertemiz dönebilmeyi nasip etsin. Âmin 🤲</p></div>
+      <p class="hint" style="text-align:center">Dualarınızda bizi de unutmayın.</p>`, true];
+  },
+  reset() {
+    const p = P();
+    return ['Takvimi sıfırla', `<div class="sec" style="border-color:var(--danger)">
+      <h3 style="color:var(--danger)">⚠️ Dikkat, bu işlem geri alınamaz</h3>
+      <p class="hint" style="margin:0;font-size:15px">“<b>${esc(p.name)}</b>” takvimindeki <b>tüm namaz ve oruç kazaları, sayaç sekmeleri, geçmiş ve takvim kayıtları</b> silinir. Uygulama kaza hesaplama ekranına döner. Diğer oturumlar etkilenmez.</p></div>
+      <div class="sec"><h3>1. Önce yedek al (önerilir)</h3>
+      <button class="secondary" data-a="exp">Yedek dosyasını indir</button></div>
+      <div class="sec"><h3>2. Onaylamak için kutuya SIFIRLA yaz</h3>
+      <input type="text" id="rsIn" autocomplete="off" autocapitalize="characters" placeholder="SIFIRLA">
+      <button class="danger" id="rsBtn" data-a="doReset" disabled style="margin-top:12px;opacity:.4">Takvimi kalıcı olarak sıfırla</button></div>`, true];
   },
   install() {
     return ['Ana ekrana ekle', `${deferredPrompt ? '<button class="primary" data-a="install" style="margin-bottom:12px">📲 Şimdi ana ekrana ekle</button>' : ''}
@@ -769,6 +793,15 @@ const A = {
     const p = P(); db.profiles = db.profiles.filter(x => x.id !== p.id);
     db.active = db.profiles.find(x => x.setupDone).id; save(); render();
   },
+  doReset: () => {
+    if (($('#rsIn').value || '').trim().toLocaleUpperCase('tr-TR') !== 'SIFIRLA') return;
+    const p = P();
+    if (!confirm(`Son onay: “${p.name}” takvimindeki her şey silinecek. Emin misiniz?`)) return;
+    p.state = {prayers: null, fast: null, tabs: []}; p.undo = []; p.history = []; p.snaps = {};
+    p.setupDone = false; p.created = todayKey();
+    ui.tab = 'namaz'; ui.cal = null; ui.calSel = null; setupMode = 'auto';
+    save(); closeAll(); render(); window.scrollTo(0, 0); toast('Takvim sıfırlandı');
+  },
   exp: () => {
     const blob = new Blob([JSON.stringify(db)], {type: 'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kaza-takip-yedek-${todayKey()}.json`;
@@ -784,6 +817,7 @@ document.addEventListener('click', e => {
   if (fn) { e.preventDefault(); fn(el); }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'rsIn') { const ok = e.target.value.trim().toLocaleUpperCase('tr-TR') === 'SIFIRLA', b = $('#rsBtn'); b.disabled = !ok; b.style.opacity = ok ? 1 : .4; }
   if (e.target.id === 'mAll') { VAK.forEach(([k]) => { const i = $('#m_' + k); if (i) i.value = e.target.value; }); }
   if (e.target.closest('#setup')) calcPreview();
 });
@@ -802,7 +836,7 @@ document.addEventListener('change', e => {
     r.readAsText(e.target.files[0]);
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const b = e.target.closest('.inl, .sec'); const btn = b && b.querySelector('.primary[data-a], .secondary[data-a]'); if (btn) btn.click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.id !== 'rsIn') { const b = e.target.closest('.inl, .sec'); const btn = b && b.querySelector('.primary[data-a], .secondary[data-a]'); if (btn) btn.click(); } });
 
 let toastT;
 function toast(msg, withUndo) {
