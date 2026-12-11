@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05271f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaza Takip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Kaza Takip</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+body[data-theme=zumrut]{--bg:#05271f;--card:#0a3a2e;--card2:#0e4738;--text:#ecfdf5;--muted:#9cc8b6;--line:rgba(255,255,255,.09);--primary:#f0c04a;--on-primary:#2b1d00;--soft:rgba(255,255,255,.09);--on-soft:#ecfdf5;--ok:#34d399;--bar:#f0c04a;--track:rgba(255,255,255,.1);--danger:#fca5a5;--hero1:#0d5a45;--hero2:#083a2d}
+body[data-theme=siyah]{--bg:#000;--card:#121212;--card2:#1c1c1c;--text:#f5f5f5;--muted:#9a9a9a;--line:rgba(255,255,255,.1);--primary:#fff;--on-primary:#000;--soft:#262626;--on-soft:#f5f5f5;--ok:#4ade80;--bar:#fff;--track:rgba(255,255,255,.12);--danger:#f87171;--hero1:#1d1d1d;--hero2:#0b0b0b}
+body[data-theme=beyaz]{--bg:#f3f5f4;--card:#fff;--card2:#eef2f0;--text:#0f1a15;--muted:#5d6e66;--line:rgba(0,0,0,.08);--primary:#065f46;--on-primary:#fff;--soft:#e3ede8;--on-soft:#065f46;--ok:#059669;--bar:#059669;--track:rgba(0,0,0,.08);--danger:#dc2626;--hero1:#ffffff;--hero2:#e8f1ed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input[type=text],input[type=number],input[type=date]{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);outline:none;-webkit-appearance:none;appearance:none;min-height:46px}
+input:focus{border-color:var(--primary)}
+.hidden{display:none!important}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 6px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+
+/* üst çubuk */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 10px}
+.who{display:flex;align-items:center;gap:8px;background:var(--soft);color:var(--on-soft);padding:8px 12px 8px 10px;border-radius:999px;max-width:58%;font-weight:600;font-size:15px}
+.who .av{width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.who .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;gap:8px}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--on-soft);display:grid;place-items:center}
+.ib svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.dim{opacity:.4}
+
+/* sekmeler */
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card);padding:5px;border-radius:16px;margin-bottom:14px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:72px;padding:10px 14px;border-radius:12px;font-weight:600;font-size:15px;color:var(--muted);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--primary);color:var(--on-primary)}
+
+/* yüzde alanı */
+.hero{background:linear-gradient(160deg,var(--hero1),var(--hero2));border:1px solid var(--line);border-radius:24px;padding:22px 20px 20px;margin-bottom:16px;text-align:center}
+.hl{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hp{font-size:56px;font-weight:800;letter-spacing:-.02em;margin:6px 0 12px;font-variant-numeric:tabular-nums;line-height:1.05}
+.hs{font-size:14px;color:var(--muted);margin-top:10px}
+.bar{height:6px;background:var(--track);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar);border-radius:9px;min-width:0;transition:width .3s}
+.bar.big{height:10px}
+
+/* satırlar */
+.list{display:flex;flex-direction:column;gap:10px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
+.ri{flex:1;min-width:0}
+.rn{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px}
+.rk{font-size:26px;font-weight:800;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.rk small{font-size:14px;font-weight:500;color:var(--muted)}
+.rb{display:flex;gap:8px;flex:none}
+.bk,.bb{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1.1}
+.bk{background:var(--primary);color:var(--on-primary);width:78px;height:62px}
+.bb{background:var(--soft);color:var(--on-soft);width:58px;height:62px;font-size:16px}
+.bk small,.bb small{font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+.done-badge{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);font-weight:700;border-radius:999px;padding:8px 14px;font-size:14px}
+.row.done{border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.chev{color:var(--muted);font-size:20px}
+
+/* oruç kartı */
+.big-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;text-align:center}
+.big-card .lbl{color:var(--muted);font-weight:600}
+.big-card .num{font-size:64px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums}
+.big-card .sub{color:var(--muted);margin-bottom:14px}
+.btn2{display:flex;gap:10px;margin-top:18px}
+.btn2>*{flex:1}
+.primary,.secondary,.danger{border-radius:14px;padding:15px 16px;font-weight:700;font-size:16px;text-align:center;display:block;width:100%}
+.primary{background:var(--primary);color:var(--on-primary)}
+.secondary{background:var(--soft);color:var(--on-soft)}
+.danger{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.primary:disabled,.secondary:disabled{opacity:.4}
+.empty{text-align:center;padding:40px 20px;background:var(--card);border-radius:24px;border:1px dashed var(--line)}
+.empty .ico{font-size:44px}
+.empty p{color:var(--muted);margin:8px 0 20px}
+
+/* sayaçlar */
+.ctr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.ctr-top{display:flex;align-items:center;gap:12px}
+.cn{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.cb{width:56px;height:56px;border-radius:14px;font-weight:800;font-size:18px;flex:none}
+.cb.p{background:var(--primary);color:var(--on-primary)}
+.cb.m{background:var(--soft);color:var(--on-soft)}
+.cmore{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cmore button{height:48px;border-radius:12px;font-weight:800;background:var(--soft);color:var(--on-soft)}
+.cmore button.p{background:var(--primary);color:var(--on-primary)}
+.cmore .wide{grid-column:span 4;font-weight:600;background:transparent;border:1px solid var(--line)}
+.add-ctr{margin-top:12px;border:1.5px dashed var(--line);border-radius:18px;padding:16px;font-weight:700;color:var(--muted);width:100%}
+
+/* alt sayfa */
+#sw{position:fixed;inset:0;z-index:20}
+#sw .bd{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fi .2s}
+#sw .sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto;padding:8px 18px calc(env(safe-area-inset-bottom) + 22px);animation:su .22s ease-out;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+#sw.tall .sh{height:94%;max-height:94%}
+@keyframes su{from{transform:translateY(40px);opacity:.5}}
+@keyframes fi{from{opacity:0}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 6px}
+.shh{display:flex;align-items:center;gap:8px;margin:4px 0 14px;min-height:42px}
+.shh h2{flex:1;margin:0;font-size:20px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.sec h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:700}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.hint{font-size:13px;color:var(--muted);line-height:1.45;margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 16px}
+.stat{background:var(--card);border-radius:14px;padding:12px 6px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:15px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;text-align:left;font-weight:600;font-size:16px}
+.mi .e{font-size:22px;width:30px;text-align:center}
+.mi .t{flex:1}
+.mi .t small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.inl{display:flex;gap:8px;align-items:center}
+.inl input{flex:1}
+.inl button{flex:none;width:auto;padding:12px 16px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--primary);color:var(--on-primary)}
+
+/* geçmiş */
+.hi{padding:12px 4px;border-bottom:1px solid var(--line)}
+.ht{font-size:12px;color:var(--muted);margin-bottom:3px}
+.hx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.hi.open .hx{white-space:normal}
+
+/* takvim */
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calh b{font-size:17px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calg .dn{font-size:12px;color:var(--muted);padding:4px 0;font-weight:700}
+.cd{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:15px;position:relative;background:var(--card2)}
+.cd.x{background:transparent;color:var(--muted);opacity:.35}
+.cd.has::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--bar)}
+.cd.today{outline:2px solid var(--primary)}
+.cd.sel{background:var(--primary);color:var(--on-primary)}
+.cd.sel::after{background:var(--on-primary)}
+
+/* tema */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.th{border-radius:18px;padding:10px;border:2px solid var(--line);text-align:center;font-weight:700}
+.th.on{border-color:var(--primary)}
+.sw{height:70px;border-radius:12px;margin-bottom:8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;gap:5px}
+.sw i{width:22px;height:22px;border-radius:7px;display:block}
+
+/* kurulum */
+.setup h1{font-size:26px;margin:10px 0 6px}
+.setup .lead{color:var(--muted);line-height:1.5;margin:0 0 16px}
+.logo{width:64px;height:64px;border-radius:18px;margin-top:10px}
+.result{background:var(--card2);border-radius:14px;padding:14px;margin:4px 0 14px;line-height:1.5;font-size:15px}
+.result b{font-size:20px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;padding:6px 0}
+.chk input{width:22px;height:22px;accent-color:var(--primary)}
+.linkb{color:var(--primary);font-weight:600;padding:4px 0 12px;font-size:15px}
+body[data-theme=zumrut] .linkb{color:#f0c04a}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* bildirim */
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.25s;background:var(--text);color:var(--bg);padding:12px 14px 12px 18px;border-radius:14px;display:flex;align-items:center;gap:14px;font-weight:600;font-size:14px;z-index:40;max-width:92%;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{color:var(--bg);background:color-mix(in srgb,var(--bg) 20%,transparent);padding:6px 10px;border-radius:9px;font-weight:800;white-space:nowrap}
+#toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body data-theme="zumrut">
+<div id="app"></div>
+<div id="sw" class="hidden"><div class="bd" data-a="close"></div><div class="sh"><div class="grab"></div><div id="sb"></div></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const KEY = 'kazaTakip.v1';
+const VAK = [['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı'],['vitir','Vitir']];
+const AY = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const MAX_TABS = 3, MAX_NAME = 20, RESTORE_DAYS = 30;
+const THEME_BG = {zumrut:'#05271f', siyah:'#000000', beyaz:'#f3f5f4'};
+
+/* ---------- yardımcılar ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('tr-TR');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayKey = () => keyOf(new Date());
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+const dayDiff = (a, b) => { const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number); return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5); };
+const longDate = k => { const d = parseKey(k); return d.getDate() + ' ' + AY[d.getMonth()] + ' ' + d.getFullYear(); };
+const stamp = t => { const d = new Date(t); return d.getDate() + ' ' + AY[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const pctStr = (d, t) => { const v = t > 0 ? Math.floor(d / t * 10000) / 100 : 0; return '%' + v.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+const barW = (d, t) => t > 0 ? (d / t * 100).toFixed(3) + '%' : '0%';
+const intVal = id => { const v = parseInt(($('#' + id) || {}).value, 10); return isNaN(v) ? null : v; };
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
+
+const ICON = {
+  undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  hist: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+};
+
+/* ---------- veri ---------- */
+let db;
+const ui = {tab: 'namaz', exp: null, cal: null, calSel: null, histN: 200};
+
+function newProfile(name) {
+  return {id: uid(), name, created: todayKey(), setupDone: false,
+          state: {prayers: null, fast: null, tabs: []}, undo: [], history: [], snaps: {}};
+}
+function load() {
+  try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+  if (!db || !Array.isArray(db.profiles)) db = {theme: 'zumrut', active: null, profiles: []};
+  if (!db.profiles.length) { const p = newProfile('Benim Takvimim'); db.profiles.push(p); db.active = p.id; }
+  if (!P()) db.active = db.profiles[0].id;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { toast('Kaydedilemedi! Depolama dolu olabilir.'); }
+}
+function P() { return db.profiles.find(p => p.id === db.active); }
+function S() { return P().state; }
+function snap() { const p = P(); p.snaps[todayKey()] = JSON.stringify(p.state); }
+function log(text) { const p = P(); p.history.unshift({t: Date.now(), text}); if (p.history.length > 5000) p.history.length = 5000; }
+
+/* Geri alınabilir işlem: durumu değiştirir, geçmişe yazar */
+function act(text, fn) {
+  const p = P(), before = JSON.stringify(p.state);
+  fn(p.state);
+  if (JSON.stringify(p.state) === before) return false;
+  p.undo.push({s: before, text});
+  if (p.undo.length > 500) p.undo.shift();
+  log(text); snap(); save(); refresh();
+  return true;
+}
+function undo() {
+  const p = P(), u = p.undo.pop();
+  if (!u) { toast('Geri alınacak işlem yok'); return; }
+  p.state = JSON.parse(u.s);
+  if (ui.tab !== 'namaz' && ui.tab !== 'oruc' && !p.state.tabs.some(t => t.id === ui.tab)) ui.tab = 'namaz';
+  log('Geri alındı: ' + u.text); snap(); save(); refresh();
+  toast('Geri alındı: ' + u.text); buzz();
+}
+
+/* ---------- namaz / oruç kalemleri ---------- */
+function vakitName(ref) { return ref === 'fast' ? 'Oruç' : (VAK.find(v => v[0] === ref) || [, ref])[1]; }
+function item(s, ref) { return ref === 'fast' ? s.fast : s.prayers && s.prayers[ref]; }
+function prayerKeys(s) { return VAK.map(v => v[0]).filter(k => s.prayers && s.prayers[k]); }
+function sumPrayers(s) { let t = 0, d = 0; prayerKeys(s).forEach(k => { t += s.prayers[k].t; d += s.prayers[k].d; }); return {t, d}; }
+
+function doKil(ref) {
+  const it = item(S(), ref); if (!it) return;
+  if (it.t - it.d <= 0) { toast('Bu kalemin kazası zaten tamamlandı'); return; }
+  const isF = ref === 'fast';
+  const kalan = it.t - it.d - 1;
+  const txt = isF ? `Oruç: 1 gün kaza orucu tutuldu. Kalan: ${fmt(kalan)} / Toplam: ${fmt(it.t)}`
+                  : `${vakitName(ref)} namazı: 1 vakit kaza kılındı. Kalan: ${fmt(kalan)} / Toplam: ${fmt(it.t)}`;
+  if (act(txt, s => { item(s, ref).d++; })) {
+    buzz();
+    toast(kalan === 0 ? `${vakitName(ref)} kazası tamamlandı! Allah kabul etsin.` : `${vakitName(ref)}: kalan ${fmt(kalan)}`, true);
+  }
+}
+function doBorc(ref) {
+  const it = item(S(), ref); if (!it) return;
+  const isF = ref === 'fast';
+  const txt = isF ? `Oruç: toplam borca 1 gün eklendi. Kalan: ${fmt(it.t - it.d + 1)} / Toplam: ${fmt(it.t + 1)}`
+                  : `${vakitName(ref)} namazı: toplam borca 1 vakit eklendi. Kalan: ${fmt(it.t - it.d + 1)} / Toplam: ${fmt(it.t + 1)}`;
+  if (act(txt, s => { item(s, ref).t++; })) { buzz(); toast(`${vakitName(ref)}: toplam borç ${fmt(it.t + 1)} oldu`, true); }
+}
+
+/* ---------- görünüm ---------- */
+function refresh() {
+  render();
+  if (sheetStack.length) {
+    const top = sheetStack[sheetStack.length - 1].page;
+    if (['detail', 'history', 'cal', 'tabs', 'sessions'].includes(top)) drawSheet();
+  }
+}
+function render() {
+  document.body.dataset.theme = db.theme;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = THEME_BG[db.theme];
+  const p = P();
+  if (!p.setupDone) { $('#app').innerHTML = setupHTML(); calcPreview(); return; }
+  const s = p.state;
+  if (ui.tab !== 'namaz' && ui.tab !== 'oruc' && !s.tabs.some(t => t.id === ui.tab)) ui.tab = 'namaz';
+  let h = topBar(true);
+  h += '<nav class="tabs">' + [['namaz', 'Namaz'], ['oruc', 'Oruç'], ...s.tabs.map(t => [t.id, t.name])]
+    .map(([id, n]) => `<button class="tab${ui.tab === id ? ' on' : ''}" data-a="tab" data-t="${esc(id)}">${esc(n)}</button>`).join('') + '</nav>';
+  h += ui.tab === 'namaz' ? namazHTML(s) : ui.tab === 'oruc' ? orucHTML(s) : customHTML(s.tabs.find(t => t.id === ui.tab));
+  $('#app').innerHTML = h;
+}
+function topBar(full) {
+  const p = P();
+  const can = p.undo.length > 0;
+  return `<header class="top">
+    <button class="who" data-a="sessions" aria-label="Oturumlar"><span class="av">${esc((p.name.trim()[0] || '?').toLocaleUpperCase('tr-TR'))}</span><span class="wn">${esc(p.name)}</span><span>▾</span></button>
+    ${full ? `<div class="acts">
+      <button class="ib${can ? '' : ' dim'}" data-a="undo" aria-label="Geri al">${ICON.undo}</button>
+      <button class="ib" data-a="history" aria-label="Geçmiş">${ICON.hist}</button>
+      <button class="ib" data-a="settings" aria-label="Ayarlar">${ICON.gear}</button>
+    </div>` : ''}
+  </header>`;
+}
+function heroHTML(label, d, t, sub) {
+  return `<section class="hero"><div class="hl">${label}</div><div class="hp">${pctStr(d, t)}</div>
+    <div class="bar big"><i style="width:${barW(d, t)}"></i></div><div class="hs">${sub}</div></section>`;
+}
+function rowHTML(ref, it) {
+  const kalan = it.t - it.d;
+  if (it.t > 0 && kalan <= 0) {
+    return `<div class="row done" data-a="detail" data-ref="${ref}">
+      <div class="ri"><div class="rn">${vakitName(ref)}</div><div class="hint">${fmt(it.t)} / ${fmt(it.t)} kaza edildi</div></div>
+      <span class="done-badge">✓ Tamamlandı</span><span class="chev">›</span></div>`;
+  }
+  const isF = ref === 'fast';
+  return `<div class="row" data-a="detail" data-ref="${ref}">
+    <div class="ri"><div class="rn">${vakitName(ref)}</div>
+      <div class="rk">${fmt(kalan)} <small>kalan · toplam ${fmt(it.t)}</small></div>
+      <div class="bar"><i style="width:${barW(it.d, it.t)}"></i></div></div>
+    <div class="rb">
+      <button class="bb" data-a="borc" data-ref="${ref}" aria-label="Toplam borca 1 ekle">+1<small>borç</small></button>
+      <button class="bk" data-a="kil" data-ref="${ref}" aria-label="1 kaza kıldım">+1<small>${isF ? 'tuttum' : 'kıldım'}</small></button>
+    </div></div>`;
+}
+function namazHTML(s) {
+  const {t, d} = sumPrayers(s);
+  let h = heroHTML('Namaz kazası tamamlanma oranı', d, t, `${fmt(d)} / ${fmt(t)} vakit kılındı · ${fmt(t - d)} vakit kaldı`);
+  h += '<div class="list">' + prayerKeys(s).map(k => rowHTML(k, s.prayers[k])).join('') + '</div>';
+  h += '<p class="hint" style="text-align:center;margin-top:14px">Ayrıntılar için bir vakte dokunun.</p>';
+  return h;
+}
+function orucHTML(s) {
+  const f = s.fast;
+  let h = heroHTML('Oruç kazası tamamlanma oranı', f ? f.d : 0, f ? f.t : 0,
+    f ? `${fmt(f.d)} / ${fmt(f.t)} gün tutuldu · ${fmt(f.t - f.d)} gün kaldı` : 'Henüz oruç kazası eklenmedi');
+  if (!f) {
+    return h + `<div class="empty"><div class="ico">🌙</div><b>Oruç kazası kaydı yok</b>
+      <p>Kaç gün oruç kazanız olduğunu girerek takibe başlayın.</p>
+      <button class="primary" data-a="fastAdd">+ Oruç kazası ekle</button></div>`;
+  }
+  const kalan = f.t - f.d;
+  if (f.t > 0 && kalan <= 0) {
+    return h + `<div class="big-card" data-a="detail" data-ref="fast"><div class="lbl">Oruç kazası</div>
+      <div class="num" style="color:var(--ok)">✓</div><span class="done-badge">Tamamlandı</span>
+      <p class="hint">${fmt(f.t)} günün tamamı kaza edildi. Yeni kaza eklemek için dokunun.</p></div>`;
+  }
+  return h + `<div class="big-card"><div data-a="detail" data-ref="fast"><div class="lbl">Kalan oruç kazası</div>
+      <div class="num">${fmt(kalan)}</div><div class="sub">Toplam ${fmt(f.t)} gün · ${fmt(f.d)} gün tutuldu</div>
+      <div class="bar"><i style="width:${barW(f.d, f.t)}"></i></div></div>
+    <div class="btn2"><button class="secondary" data-a="borc" data-ref="fast">+1 Borç ekle</button>
+      <button class="primary" data-a="kil" data-ref="fast">+1 Kaza tuttum</button></div></div>`;
+}
+function customHTML(tab) {
+  const sum = tab.counters.reduce((a, c) => a + c.v, 0);
+  let h = `<section class="hero"><div class="hl">${esc(tab.name)}</div><div class="hp">${fmt(sum)}</div>
+    <div class="hs">${tab.counters.length} sayaç · toplam değer</div></section>`;
+  if (!tab.counters.length) {
+    h += `<div class="empty"><div class="ico">📿</div><b>Henüz sayaç yok</b>
+      <p>Zikir, sure ya da istediğiniz her şeyi saymak için bir sayaç ekleyin.</p>
+      <button class="primary" data-a="ctrNew">+ Sayaç ekle</button></div>`;
+    return h;
+  }
+  h += '<div class="list">' + tab.counters.map(c => {
+    const o = ui.exp === c.id;
+    return `<div class="ctr" data-a="ctrToggle" data-id="${c.id}"><div class="ctr-top">
+      <div class="ri"><div class="cn">${esc(c.name)}</div><div class="cv">${fmt(c.v)}</div></div>
+      <button class="cb m" data-a="ctrAdd" data-id="${c.id}" data-n="-1">−1</button>
+      <button class="cb p" data-a="ctrAdd" data-id="${c.id}" data-n="1">+1</button></div>
+      ${o ? `<div class="cmore">
+        <button data-a="ctrAdd" data-id="${c.id}" data-n="-100">−100</button>
+        <button data-a="ctrAdd" data-id="${c.id}" data-n="-10">−10</button>
+        <button class="p" data-a="ctrAdd" data-id="${c.id}" data-n="10">+10</button>
+        <button class="p" data-a="ctrAdd" data-id="${c.id}" data-n="100">+100</button>
+        <button class="wide" data-a="ctrEdit" data-id="${c.id}">✎ Adını / değerini düzenle · Sil</button></div>` : ''}
+    </div>`;
+  }).join('') + '</div>';
+  h += `<button class="add-ctr" data-a="ctrNew">+ Yeni sayaç ekle</button>
+    <p class="hint" style="text-align:center;margin-top:12px">±10 ve ±100 için sayacın üstüne dokunun.</p>`;
+  return h;
+}
+
+/* ---------- ilk kurulum (kaza hesaplama) ---------- */
+let setupMode = 'auto';
+function setupHTML() {
+  const p = P(), others = db.profiles.some(x => x.setupDone && x.id !== p.id);
+  const today = todayKey();
+  return `${topBar(false)}<div id="setup" class="setup">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1>Kaza Borcu Hesaplama</h1>
+    <p class="lead">Bulûğ çağına girdiğiniz tarihi ve namazları düzenli kılmaya başladığınız tarihi girin. Kaza borcunuz otomatik hesaplanır.</p>
+    <div class="sec">
+      <label class="fld"><span>Takvim adı (en fazla ${MAX_NAME} harf)</span><input type="text" id="sName" maxlength="${MAX_NAME}" value="${esc(p.name)}"></label>
+      <label class="chk"><input type="checkbox" id="sVitir" checked> Vitir namazını da takip et</label>
+      <p class="hint">Hanefî mezhebinde vitir vacip olduğu için kazası yapılır.</p>
+    </div>
+    <div id="autoP" class="sec${setupMode === 'auto' ? '' : ' hidden'}">
+      <h3>Otomatik hesaplama</h3>
+      <label class="fld"><span>Bulûğ çağına girdiğim tarih</span><input type="date" id="sBulug" max="${today}"></label>
+      <button class="linkb" data-a="toggleBirth">Bu tarihi tam bilmiyorum →</button>
+      <div id="birthBox" class="hidden">
+        <label class="fld"><span>Doğum tarihim</span><input type="date" id="sBirth" max="${today}"></label>
+        <label class="fld"><span>Bulûğa girdiğim yaş</span><input type="number" id="sAge" inputmode="numeric" min="9" max="15" value="12"></label>
+        <p class="hint" style="margin-bottom:12px">Bulûğ belirtileri bilinmiyorsa Hanefî mezhebinde 15 yaş esas alınır. Emin değilseniz bir din görevlisine danışabilirsiniz.</p>
+      </div>
+      <label class="fld"><span>Namazları düzenli kılmaya başladığım tarih</span><input type="date" id="sStart" value="${today}" max="${today}"></label>
+      <div id="calcR" class="result"></div>
+      <button class="primary" data-a="setupAuto">Hesapla ve Başla</button>
+    </div>
+    <div id="manP" class="sec${setupMode === 'manual' ? '' : ' hidden'}">
+      <h3>Manuel hesaplama</h3>
+      <label class="fld"><span>Hepsine aynı sayıyı yaz</span><input type="number" id="mAll" inputmode="numeric" min="0" placeholder="Örn. 1000"></label>
+      <div class="mgrid">${VAK.map(([k, n]) => `<label class="fld" id="mw_${k}"><span>${n}</span><input type="number" id="m_${k}" inputmode="numeric" min="0" value="0"></label>`).join('')}</div>
+      <button class="primary" data-a="setupManual">Kaydet ve Başla</button>
+    </div>
+    <button class="secondary" data-a="toggleMode" style="margin-top:4px">${setupMode === 'auto' ? 'Manuel hesaplamak istiyorum' : 'Tarihle otomatik hesapla'}</button>
+    ${others ? `<button class="danger" data-a="setupCancel" style="margin-top:10px">Vazgeç, bu takvimi oluşturma</button>` : ''}
+  </div>`;
+}
+function bulugKey() {
+  if (!$('#birthBox') || $('#birthBox').classList.contains('hidden')) return ($('#sBulug') || {}).value || '';
+  const b = $('#sBirth').value, age = intVal('sAge');
+  if (!b || age == null) return '';
+  const d = parseKey(b); d.setFullYear(d.getFullYear() + age); return keyOf(d);
+}
+function calcPreview() {
+  const r = $('#calcR'); if (!r) return;
+  const vit = $('#sVitir').checked;
+  VAK.forEach(([k]) => { const w = $('#mw_' + k); if (w && k === 'vitir') w.classList.toggle('hidden', !vit); });
+  const b = bulugKey(), s = ($('#sStart') || {}).value;
+  if (!b || !s) { r.innerHTML = 'Tarihleri girdiğinizde borcunuz burada görünecek.'; return null; }
+  const days = dayDiff(b, s);
+  if (days < 0) { r.innerHTML = '⚠️ Başlangıç tarihi, bulûğ tarihinden önce olamaz.'; return null; }
+  const n = vit ? 6 : 5;
+  r.innerHTML = `Bulûğ: <b style="font-size:15px">${longDate(b)}</b><br>Kılınmayan süre: <b>${fmt(days)}</b> gün<br>
+    Her vakit için <b>${fmt(days)}</b> kaza · toplam <b>${fmt(days * n)}</b> vakit`;
+  return days;
+}
+function finishSetup(prayers, desc) {
+  const p = P();
+  const name = ($('#sName').value || '').trim().slice(0, MAX_NAME);
+  if (!name) { toast('Lütfen takvime bir ad verin'); return; }
+  p.name = name; p.state.prayers = prayers; p.setupDone = true; p.created = todayKey();
+  log(desc); snap(); save(); ui.tab = 'namaz'; setupMode = 'auto'; render();
+  window.scrollTo(0, 0); toast('Kaza takibi başladı. Allah kolaylık versin.');
+}
+
+/* ---------- alt sayfa (sheet) yönetimi ---------- */
+let sheetStack = [];
+function openSheet(page, params = {}) {
+  sheetStack.push({page, params});
+  try { history.pushState({depth: sheetStack.length}, ''); } catch (e) {}
+  drawSheet(true);
+}
+function drawSheet(fresh) {
+  const top = sheetStack[sheetStack.length - 1];
+  if (!top) { $('#sw').classList.add('hidden'); return; }
+  const pg = PAGES[top.page];
+  const [title, body, tall] = pg(top.params);
+  const sh = $('#sw .sh'), keep = fresh ? 0 : sh.scrollTop;
+  $('#sb').innerHTML = `<div class="shh">${sheetStack.length > 1 ? `<button class="ib" data-a="back" aria-label="Geri">${ICON.back}</button>` : ''}
+    <h2>${title}</h2><button class="ib" data-a="close" aria-label="Kapat">${ICON.x}</button></div>${body}`;
+  $('#sw').classList.toggle('tall', !!tall);
+  $('#sw').classList.remove('hidden');
+  sh.scrollTop = keep;
+}
+function closeAll() {
+  const n = sheetStack.length; sheetStack = []; $('#sw').classList.add('hidden');
+  if (n && history.state && history.state.depth) { try { history.go(-history.state.depth); } catch (e) {} }
+}
+function backSheet() { if (history.state && history.state.depth) history.back(); else { sheetStack.pop(); drawSheet(); } }
+window.addEventListener('popstate', e => {
+  const depth = (e.state && e.state.depth) || 0;
+  if (sheetStack.length > depth) { sheetStack.length = depth; drawSheet(true); }
+});
+
+/* ---------- sayfalar ---------- */
+const PAGES = {
+  detail({ref}) {
+    const it = item(S(), ref); if (!it) return ['', ''];
+    const isF = ref === 'fast', kalan = it.t - it.d, done = it.t > 0 && kalan <= 0;
+    const unit = isF ? 'gün' : 'vakit';
+    return [isF ? 'Oruç kazası' : vakitName(ref) + ' namazı', `
+      <div class="hero" style="margin-bottom:12px"><div class="hl">${done ? 'Durum' : 'Kalan kaza'}</div>
+        <div class="hp" ${done ? 'style="color:var(--ok)"' : ''}>${done ? '✓ Tamamlandı' : fmt(kalan)}</div>
+        <div class="bar big"><i style="width:${barW(it.d, it.t)}"></i></div><div class="hs">${pctStr(it.d, it.t)} tamamlandı</div></div>
+      <div class="stats"><div class="stat"><b>${fmt(it.t)}</b><span>Toplam borç</span></div>
+        <div class="stat"><b>${fmt(it.d)}</b><span>${isF ? 'Tutulan' : 'Kılınan'}</span></div>
+        <div class="stat"><b>${fmt(kalan)}</b><span>Kalan</span></div></div>
+      ${done ? '' : `<button class="primary" data-a="kil" data-ref="${ref}" style="margin-bottom:10px">+1 ${isF ? 'Kaza orucu tuttum' : 'Vakit kaza kıldım'}</button>`}
+      <button class="secondary" data-a="borc" data-ref="${ref}">+1 Kaza ekle <small style="opacity:.75">(toplam borca)</small></button>
+      <p class="hint">“Kaza ekle” toplam borcu 1 artırır; yanlışlıkla bir işlem yaptıysanız üstteki <b>geri al</b> tuşunu kullanın.</p>
+      <div class="sec" style="margin-top:16px"><h3>Toplam borcu düzelt</h3>
+        <div class="inl"><input type="number" id="dTot" inputmode="numeric" min="${it.d}" value="${it.t}"><button class="secondary" data-a="saveTotal" data-ref="${ref}">Kaydet</button></div>
+        <p class="hint">Toplam, ${isF ? 'tutulan' : 'kılınan'} sayısından (${fmt(it.d)}) az olamaz.</p></div>`];
+  },
+  fastNew() {
+    return ['Oruç kazası ekle', `<div class="sec"><label class="fld"><span>Kaç gün oruç kazanız var?</span>
+      <input type="number" id="fN" inputmode="numeric" min="1" placeholder="Örn. 25"></label>
+      <button class="primary" data-a="fastCreate">Ekle</button></div>`];
+  },
+  ctrNew() {
+    return ['Yeni sayaç', `<div class="sec"><label class="fld"><span>Sayacın adı</span>
+      <input type="text" id="cName" maxlength="30" placeholder="Örn. Salavat, Yâsin, Tesbih"></label>
+      <label class="fld"><span>Başlangıç değeri</span><input type="number" id="cVal" inputmode="numeric" min="0" value="0"></label>
+      <button class="primary" data-a="ctrCreate">Oluştur</button></div>`];
+  },
+  ctrEdit({id}) {
+    const tab = S().tabs.find(t => t.id === ui.tab), c = tab && tab.counters.find(x => x.id === id);
+    if (!c) return ['', ''];
+    return ['Sayacı düzenle', `<div class="sec"><label class="fld"><span>Ad</span><input type="text" id="cName" maxlength="30" value="${esc(c.name)}"></label>
+      <label class="fld"><span>Değer</span><input type="number" id="cVal" inputmode="numeric" min="0" value="${c.v}"></label>
+      <button class="primary" data-a="ctrSave" data-id="${id}">Kaydet</button></div>
+      <button class="danger" data-a="ctrDel" data-id="${id}">Sayacı sil</button>`];
+  },
+  history() {
+    const hs = P().history;
+    if (!hs.length) return ['Geçmiş', '<div class="empty"><div class="ico">🕘</div><p>Henüz bir işlem yapılmadı.</p></div>', true];
+    return ['Geçmiş', `<p class="hint" style="margin-top:-6px">Tam metni görmek için bir kayda dokunun.</p>` +
+      hs.slice(0, ui.histN).map(h => `<div class="hi" data-a="hiToggle"><div class="ht">${stamp(h.t)}</div><div class="hx">${esc(h.text)}</div></div>`).join('') +
+      (hs.length > ui.histN ? `<button class="secondary" data-a="histMore" style="margin-top:14px">Daha eski kayıtlar (${fmt(hs.length - ui.histN)})</button>` : ''), true];
+  },
+  settings() {
+    const s = S();
+    return ['Ayarlar', `
+      <button class="mi" data-a="go" data-p="cal"><span class="e">📅</span><span class="t">Takvim<small>Geçmiş günlerdeki durumunu gör, 1 aya kadar geri dön</small></span>›</button>
+      <button class="mi" data-a="go" data-p="theme"><span class="e">🎨</span><span class="t">Tema<small>Beyaz, siyah veya zümrüt</small></span>›</button>
+      <button class="mi" data-a="go" data-p="tabs"><span class="e">➕</span><span class="t">Yeni sekme<small>Zikir, sure vb. için sayaç sekmeleri (${s.tabs.length}/${MAX_TABS})</small></span>›</button>
+      <button class="mi" data-a="go" data-p="sessions"><span class="e">👥</span><span class="t">Oturumlar<small>Farklı kişiler için ayrı takvimler (${db.profiles.length})</small></span>›</button>
+      <button class="mi" data-a="go" data-p="backup"><span class="e">💾</span><span class="t">Yedekleme<small>Verilerini dosyaya kaydet / geri yükle</small></span>›</button>
+      <button class="mi" data-a="go" data-p="install"><span class="e">📱</span><span class="t">Ana ekrana ekle<small>Uygulama gibi tam ekran kullan</small></span>›</button>
+      <p class="hint" style="text-align:center;margin-top:16px">Kaza Takip · Veriler yalnızca bu telefonda saklanır.</p>`, true];
+  },
+  cal() {
+    const p = P(), today = todayKey(), start = p.created;
+    if (!ui.cal) { const d = new Date(); ui.cal = {y: d.getFullYear(), m: d.getMonth()}; }
+    const {y, m} = ui.cal;
+    const sd = parseKey(start), td = new Date();
+    const canPrev = y > sd.getFullYear() || (y === sd.getFullYear() && m > sd.getMonth());
+    const canNext = y < td.getFullYear() || (y === td.getFullYear() && m < td.getMonth());
+    const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+    let g = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map(x => `<div class="dn">${x}</div>`).join('');
+    for (let i = 0; i < lead; i++) g += '<div></div>';
+    for (let d = 1; d <= nd; d++) {
+      const k = y + '-' + pad(m + 1) + '-' + pad(d);
+      const out = k < start || k > today;
+      g += `<button class="cd${out ? ' x' : ''}${p.snaps[k] ? ' has' : ''}${k === today ? ' today' : ''}${ui.calSel === k ? ' sel' : ''}" ${out ? 'disabled' : `data-a="calDay" data-k="${k}"`}>${d}</button>`;
+    }
+    let det = '<p class="hint" style="text-align:center">Durumunu görmek istediğin güne dokun. Noktalı günler kayıt olan (uygulamanın açıldığı) günlerdir.</p>';
+    if (ui.calSel) {
+      const st = stateAt(ui.calSel);
+      const lim = addDays(today, -RESTORE_DAYS);
+      det = `<div class="sec"><h3>${longDate(ui.calSel)} — gün sonu durumu</h3>${st ? summaryHTML(st) : '<p class="hint">Bu gün için kayıt yok.</p>'}</div>`;
+      if (st) {
+        if (ui.calSel === today) det += '<p class="hint" style="text-align:center">Bu, bugünkü durumunuz.</p>';
+        else if (ui.calSel >= lim) det += `<button class="primary" data-a="calRestore">Bu günkü duruma geri dön</button>
+          <p class="hint" style="text-align:center">Geri döndükten sonra fikrinizi değiştirirseniz “geri al” tuşu ile eski hâline getirebilirsiniz.</p>`;
+        else det += '<p class="hint" style="text-align:center">🔒 1 aydan eski günleri sadece görüntüleyebilirsiniz, bu güne geri dönülemez.</p>';
+      }
+    }
+    return ['Takvim', `<div class="sec"><div class="calh">
+        <button class="ib${canPrev ? '' : ' dim'}" ${canPrev ? 'data-a="calPrev"' : 'disabled'}>‹</button><b>${AY[m]} ${y}</b>
+        <button class="ib${canNext ? '' : ' dim'}" ${canNext ? 'data-a="calNext"' : 'disabled'}>›</button></div>
+        <div class="calg">${g}</div></div>${det}`, true];
+  },
+  theme() {
+    const T = [['beyaz', 'Beyaz', '#f3f5f4', '#065f46', '#ffffff'], ['siyah', 'Siyah', '#000', '#ffffff', '#262626'], ['zumrut', 'Zümrüt', '#05271f', '#f0c04a', '#0e4738']];
+    return ['Tema', `<div class="themes">${T.map(([k, n, bg, a, c]) => `<button class="th${db.theme === k ? ' on' : ''}" data-a="theme" data-k="${k}">
+      <div class="sw" style="background:${bg};border:1px solid rgba(128,128,128,.3)"><i style="background:${c}"></i><i style="background:${a}"></i></div>${n}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:14px">Tema; butonların, kaza kartlarının ve tüm arayüzün rengini değiştirir.</p>`, true];
+  },
+  tabs() {
+    const s = S();
+    let h = s.tabs.map(t => `<div class="sec"><div class="inl"><input type="text" id="tn_${t.id}" maxlength="${MAX_NAME}" value="${esc(t.name)}">
+      <button class="secondary" data-a="tabRename" data-id="${t.id}">Kaydet</button></div>
+      <div class="inl" style="margin-top:10px"><span class="hint" style="flex:1;margin:0">${t.counters.length} sayaç</span>
+      <button class="secondary" data-a="tabOpen" data-id="${t.id}">Aç</button><button class="danger" data-a="tabDel" data-id="${t.id}">Sil</button></div></div>`).join('');
+    if (s.tabs.length < MAX_TABS) {
+      h += `<div class="sec"><h3>Yeni sekme oluştur (${s.tabs.length}/${MAX_TABS})</h3>
+        <div class="inl"><input type="text" id="tNew" maxlength="${MAX_NAME}" placeholder="Örn. Zikirler"><button class="primary" data-a="tabCreate">Oluştur</button></div>
+        <p class="hint">Yeni sekme Namaz ve Oruç sekmelerinin yanına eklenir. İçine istediğin kadar sayaç ekleyebilirsin.</p></div>`;
+    } else h += `<p class="hint" style="text-align:center">En fazla ${MAX_TABS} ek sekme oluşturabilirsin.</p>`;
+    return ['Sekmeler', h, true];
+  },
+  sessions() {
+    const h = db.profiles.map(p => {
+      const s = p.state, sp = sumPrayers(s), on = p.id === db.active;
+      return `<div class="sec" style="${on ? 'border-color:var(--primary)' : ''}"><div class="inl">
+        <div style="flex:1;min-width:0"><b>${esc(p.name)}</b> ${on ? '<span class="chip">Açık</span>' : ''}
+        <div class="hint" style="margin:2px 0 0">${p.setupDone ? `Namaz ${pctStr(sp.d, sp.t)}${s.fast ? ' · Oruç ' + pctStr(s.fast.d, s.fast.t) : ''}` : 'Kurulum tamamlanmadı'}</div></div>
+        ${on ? '' : `<button class="primary" data-a="profSwitch" data-id="${p.id}">Geç</button>`}
+        <button class="secondary" data-a="profEdit" data-id="${p.id}">✎</button></div></div>`;
+    }).join('');
+    return ['Oturumlar', h + `<div class="sec"><h3>Yeni oturum (takvim) aç</h3>
+      <div class="inl"><input type="text" id="pNew" maxlength="${MAX_NAME}" placeholder="İsim (en fazla ${MAX_NAME} harf)"><button class="primary" data-a="profNew">Oluştur</button></div>
+      <p class="hint">Örneğin annen, baban ya da kardeşin için ayrı bir takip açabilirsin. Yeni oturum, kaza hesaplama ekranıyla başlar.</p></div>`, true];
+  },
+  profEdit({id}) {
+    const p = db.profiles.find(x => x.id === id); if (!p) return ['', ''];
+    return ['Oturumu düzenle', `<div class="sec"><label class="fld"><span>İsim (en fazla ${MAX_NAME} harf)</span>
+      <input type="text" id="pName" maxlength="${MAX_NAME}" value="${esc(p.name)}"></label>
+      <button class="primary" data-a="profSave" data-id="${id}">Kaydet</button></div>
+      ${db.profiles.length > 1 ? `<button class="danger" data-a="profDel" data-id="${id}">Bu oturumu sil</button>` : '<p class="hint">Tek oturum silinemez.</p>'}`, true];
+  },
+  backup() {
+    return ['Yedekleme', `<div class="sec"><h3>Yedek al</h3>
+      <p class="hint" style="margin:0 0 12px">Veriler sadece bu telefonda durur. Telefon değiştirirken ya da tarayıcı verilerini silmeden önce yedek alın.</p>
+      <button class="primary" data-a="exp">Yedek dosyasını indir</button></div>
+      <div class="sec"><h3>Yedekten geri yükle</h3><p class="hint" style="margin:0 0 12px">Dikkat: mevcut tüm verilerin yerine yedekteki veriler gelir.</p>
+      <label class="secondary" style="display:block">Yedek dosyası seç<input type="file" id="impF" accept=".json,application/json" class="hidden"></label></div>`, true];
+  },
+  install() {
+    return ['Ana ekrana ekle', `${deferredPrompt ? '<button class="primary" data-a="install" style="margin-bottom:12px">📲 Şimdi ana ekrana ekle</button>' : ''}
+      <div class="sec"><h3>Android (Chrome)</h3><p class="hint" style="margin:0">Sağ üstteki <b>⋮</b> menüsüne dokun → <b>Ana ekrana ekle</b> (ya da <b>Uygulamayı yükle</b>) → <b>Ekle</b>.</p></div>
+      <div class="sec"><h3>iPhone (Safari)</h3><p class="hint" style="margin:0">Alttaki <b>Paylaş</b> (kare ve yukarı ok) simgesine dokun → <b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</p></div>
+      <p class="hint">Ana ekrandaki simgeden açınca uygulama tam ekran açılır ve internet olmadan da çalışır.</p>`, true];
+  }
+};
+function stateAt(k) {
+  const snaps = P().snaps, keys = Object.keys(snaps).filter(x => x <= k).sort();
+  return keys.length ? JSON.parse(snaps[keys[keys.length - 1]]) : null;
+}
+function summaryHTML(st) {
+  const sp = sumPrayers(st);
+  let h = `<div class="inl" style="justify-content:space-between"><b>Namaz</b><b>${pctStr(sp.d, sp.t)}</b></div>
+    <div class="bar" style="margin:6px 0 8px"><i style="width:${barW(sp.d, sp.t)}"></i></div>
+    <div class="hint" style="margin-bottom:12px">${prayerKeys(st).map(k => `${vakitName(k)}: ${fmt(st.prayers[k].t - st.prayers[k].d)}/${fmt(st.prayers[k].t)}`).join(' · ')}</div>`;
+  h += st.fast ? `<div class="inl" style="justify-content:space-between"><b>Oruç</b><b>${pctStr(st.fast.d, st.fast.t)}</b></div>
+    <div class="hint" style="margin-bottom:12px">Kalan ${fmt(st.fast.t - st.fast.d)} / ${fmt(st.fast.t)} gün</div>` : '<div class="hint" style="margin-bottom:12px">Oruç kazası kaydı yoktu.</div>';
+  st.tabs.forEach(t => { h += `<div class="hint"><b>${esc(t.name)}:</b> ${t.counters.map(c => esc(c.name) + ' ' + fmt(c.v)).join(' · ') || 'sayaç yok'}</div>`; });
+  return h;
+}
+
+/* ---------- olaylar ---------- */
+const A = {
+  sessions: () => openSheet('sessions'),
+  history: () => { ui.histN = 200; openSheet('history'); },
+  settings: () => openSheet('settings'),
+  undo: () => undo(),
+  go: el => openSheet(el.dataset.p),
+  back: () => backSheet(),
+  close: () => closeAll(),
+  tab: el => { ui.tab = el.dataset.t; ui.exp = null; render(); window.scrollTo(0, 0); },
+  kil: el => doKil(el.dataset.ref),
+  borc: el => doBorc(el.dataset.ref),
+  detail: el => openSheet('detail', {ref: el.dataset.ref}),
+  saveTotal: el => {
+    const ref = el.dataset.ref, it = item(S(), ref), n = intVal('dTot');
+    if (n == null || n < it.d) { toast(`Toplam en az ${fmt(it.d)} olmalı`); return; }
+    if (act(`${ref === 'fast' ? 'Oruç' : vakitName(ref) + ' namazı'}: toplam borç ${fmt(it.t)} → ${fmt(n)} olarak düzeltildi. Kalan: ${fmt(n - it.d)}`, s => { item(s, ref).t = n; })) toast('Toplam borç güncellendi', true);
+  },
+  fastAdd: () => openSheet('fastNew'),
+  fastCreate: () => {
+    const n = intVal('fN');
+    if (n == null || n < 1) { toast('Lütfen 1 veya daha büyük bir sayı girin'); return; }
+    closeAll();
+    act(`Oruç kazası eklendi: toplam ${fmt(n)} gün`, s => { s.fast = {t: n, d: 0}; });
+    toast(`${fmt(n)} gün oruç kazası eklendi`, true);
+  },
+  ctrToggle: el => { ui.exp = ui.exp === el.dataset.id ? null : el.dataset.id; render(); },
+  ctrAdd: el => {
+    const tab = S().tabs.find(t => t.id === ui.tab), c = tab.counters.find(x => x.id === el.dataset.id), n = +el.dataset.n;
+    const nv = Math.max(0, c.v + n);
+    if (nv === c.v) { toast('Değer 0’ın altına inemez'); return; }
+    if (act(`${tab.name} › ${c.name}: ${n > 0 ? '+' : ''}${n} (yeni değer: ${fmt(nv)})`, s => { s.tabs.find(t => t.id === tab.id).counters.find(x => x.id === c.id).v = nv; })) buzz();
+  },
+  ctrNew: () => openSheet('ctrNew'),
+  ctrCreate: () => {
+    const name = $('#cName').value.trim(), v = Math.max(0, intVal('cVal') || 0);
+    if (!name) { toast('Sayaca bir ad verin'); return; }
+    const tid = ui.tab; closeAll();
+    act(`${S().tabs.find(t => t.id === tid).name} sekmesine “${name}” sayacı eklendi`, s => { s.tabs.find(t => t.id === tid).counters.push({id: uid(), name, v}); });
+  },
+  ctrEdit: el => openSheet('ctrEdit', {id: el.dataset.id}),
+  ctrSave: el => {
+    const name = $('#cName').value.trim(), v = intVal('cVal');
+    if (!name || v == null || v < 0) { toast('Geçerli bir ad ve değer girin'); return; }
+    const id = el.dataset.id, tid = ui.tab; closeAll();
+    act(`Sayaç düzenlendi: “${name}” = ${fmt(v)}`, s => { const c = s.tabs.find(t => t.id === tid).counters.find(x => x.id === id); c.name = name; c.v = v; });
+  },
+  ctrDel: el => {
+    const id = el.dataset.id, tid = ui.tab, c = S().tabs.find(t => t.id === tid).counters.find(x => x.id === id);
+    if (!confirm(`“${c.name}” sayacı silinsin mi?`)) return;
+    closeAll(); ui.exp = null;
+    act(`“${c.name}” sayacı silindi (değeri ${fmt(c.v)} idi)`, s => { const t = s.tabs.find(t => t.id === tid); t.counters = t.counters.filter(x => x.id !== id); });
+    toast('Sayaç silindi', true);
+  },
+  hiToggle: el => el.classList.toggle('open'),
+  histMore: () => { ui.histN += 300; drawSheet(); },
+  theme: el => { db.theme = el.dataset.k; save(); render(); drawSheet(); },
+  calPrev: () => { let {y, m} = ui.cal; m--; if (m < 0) { m = 11; y--; } ui.cal = {y, m}; drawSheet(); },
+  calNext: () => { let {y, m} = ui.cal; m++; if (m > 11) { m = 0; y++; } ui.cal = {y, m}; drawSheet(); },
+  calDay: el => { ui.calSel = el.dataset.k; drawSheet(); },
+  calRestore: () => {
+    const k = ui.calSel, st = stateAt(k);
+    if (!st || k < addDays(todayKey(), -RESTORE_DAYS)) return;
+    if (!confirm(`${longDate(k)} tarihindeki duruma geri dönülsün mü?`)) return;
+    if (act(`Takvimden ${longDate(k)} tarihindeki duruma geri dönüldü`, s => { s.prayers = st.prayers; s.fast = st.fast; s.tabs = st.tabs; })) toast('Seçilen günün durumuna dönüldü', true);
+    else toast('Durum zaten o günle aynı');
+  },
+  tabCreate: () => {
+    const name = $('#tNew').value.trim();
+    if (!name) { toast('Sekmeye bir ad verin'); return; }
+    if (S().tabs.length >= MAX_TABS) return;
+    const id = uid();
+    act(`“${name}” sekmesi oluşturuldu`, s => { s.tabs.push({id, name, counters: []}); });
+    ui.tab = id; closeAll(); render(); toast(`“${name}” sekmesi oluşturuldu`);
+  },
+  tabRename: el => {
+    const id = el.dataset.id, name = $('#tn_' + id).value.trim(), old = S().tabs.find(t => t.id === id).name;
+    if (!name) { toast('Ad boş olamaz'); return; }
+    if (act(`“${old}” sekmesinin adı “${name}” olarak değiştirildi`, s => { s.tabs.find(t => t.id === id).name = name; })) toast('Sekme adı kaydedildi');
+  },
+  tabOpen: el => { ui.tab = el.dataset.id; closeAll(); render(); },
+  tabDel: el => {
+    const id = el.dataset.id, t = S().tabs.find(x => x.id === id);
+    if (!confirm(`“${t.name}” sekmesi ve içindeki ${t.counters.length} sayaç silinsin mi?`)) return;
+    act(`“${t.name}” sekmesi silindi`, s => { s.tabs = s.tabs.filter(x => x.id !== id); });
+    toast('Sekme silindi', true);
+  },
+  profSwitch: el => { db.active = el.dataset.id; ui.tab = 'namaz'; ui.calSel = null; ui.cal = null; save(); closeAll(); render(); toast(`“${P().name}” oturumu açıldı`); },
+  profEdit: el => openSheet('profEdit', {id: el.dataset.id}),
+  profSave: el => {
+    const p = db.profiles.find(x => x.id === el.dataset.id), name = $('#pName').value.trim().slice(0, MAX_NAME);
+    if (!name) { toast('İsim boş olamaz'); return; }
+    p.name = name; save(); render(); backSheet(); toast('İsim kaydedildi');
+  },
+  profDel: el => {
+    const p = db.profiles.find(x => x.id === el.dataset.id);
+    if (!confirm(`“${p.name}” oturumu ve tüm verileri kalıcı olarak silinsin mi? Bu işlem geri alınamaz.`)) return;
+    db.profiles = db.profiles.filter(x => x.id !== p.id);
+    if (db.active === p.id) { db.active = (db.profiles.find(x => x.setupDone) || db.profiles[0]).id; ui.tab = 'namaz'; }
+    save(); closeAll(); render(); toast('Oturum silindi');
+  },
+  profNew: () => {
+    const name = $('#pNew').value.trim().slice(0, MAX_NAME);
+    if (!name) { toast('Lütfen bir isim girin'); return; }
+    const p = newProfile(name); db.profiles.push(p); db.active = p.id; ui.tab = 'namaz'; ui.cal = null; ui.calSel = null;
+    setupMode = 'auto'; save(); closeAll(); render(); window.scrollTo(0, 0);
+  },
+  toggleBirth: () => { $('#birthBox').classList.toggle('hidden'); calcPreview(); },
+  toggleMode: () => {
+    setupMode = setupMode === 'auto' ? 'manual' : 'auto';
+    $('#autoP').classList.toggle('hidden', setupMode !== 'auto'); $('#manP').classList.toggle('hidden', setupMode !== 'manual');
+    document.querySelector('[data-a=toggleMode]').textContent = setupMode === 'auto' ? 'Manuel hesaplamak istiyorum' : 'Tarihle otomatik hesapla';
+    calcPreview();
+  },
+  setupAuto: () => {
+    const days = calcPreview();
+    if (days == null) { toast('Lütfen tarihleri doğru girin'); return; }
+    const vit = $('#sVitir').checked, pr = {};
+    VAK.forEach(([k]) => { if (k !== 'vitir' || vit) pr[k] = {t: days, d: 0}; });
+    finishSetup(pr, `Kaza borcu tarihle hesaplandı: ${longDate(bulugKey())} – ${longDate($('#sStart').value)} arası ${fmt(days)} gün; her vakit için ${fmt(days)} kaza (${vit ? '6' : '5'} vakit)`);
+  },
+  setupManual: () => {
+    const vit = $('#sVitir').checked, pr = {}; let bad = false;
+    VAK.forEach(([k]) => { if (k === 'vitir' && !vit) return; const v = intVal('m_' + k); if (v == null || v < 0) bad = true; else pr[k] = {t: v, d: 0}; });
+    if (bad) { toast('Lütfen her vakit için 0 veya daha büyük bir sayı girin'); return; }
+    finishSetup(pr, 'Kaza borcu manuel girildi: ' + Object.keys(pr).map(k => `${vakitName(k)} ${fmt(pr[k].t)}`).join(', '));
+  },
+  setupCancel: () => {
+    const p = P(); db.profiles = db.profiles.filter(x => x.id !== p.id);
+    db.active = db.profiles.find(x => x.setupDone).id; save(); render();
+  },
+  exp: () => {
+    const blob = new Blob([JSON.stringify(db)], {type: 'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kaza-takip-yedek-${todayKey()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Yedek dosyası indirildi');
+  },
+  install: async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; drawSheet(); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const fn = A[el.dataset.a];
+  if (fn) { e.preventDefault(); fn(el); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'mAll') { VAK.forEach(([k]) => { const i = $('#m_' + k); if (i) i.value = e.target.value; }); }
+  if (e.target.closest('#setup')) calcPreview();
+});
+document.addEventListener('change', e => {
+  if (e.target.closest('#setup')) calcPreview();
+  if (e.target.id === 'impF' && e.target.files[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.profiles) || !d.profiles.length) throw 0;
+        if (!confirm('Mevcut tüm veriler silinip yedek yüklensin mi?')) return;
+        db = d; if (!P()) db.active = db.profiles[0].id; ui.tab = 'namaz'; save(); closeAll(); render(); toast('Yedek geri yüklendi');
+      } catch (err) { toast('Bu dosya geçerli bir yedek değil'); }
+    };
+    r.readAsText(e.target.files[0]);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const b = e.target.closest('.inl, .sec'); const btn = b && b.querySelector('.primary[data-a], .secondary[data-a]'); if (btn) btn.click(); } });
+
+let toastT;
+function toast(msg, withUndo) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (withUndo ? '<button data-a="undo">Geri al</button>' : '');
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+/* ---------- PWA ---------- */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+// Gün değişince bugünün durumunu takvime kaydet
+document.addEventListener('visibilitychange', () => { if (!document.hidden && P().setupDone && !P().snaps[todayKey()]) { snap(); save(); } });
+
+load();
+if (P().setupDone && !P().snaps[todayKey()]) { snap(); save(); }
+render();
+</script>
+</body>
+</html>
