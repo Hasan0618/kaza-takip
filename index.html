@@ -221,6 +221,19 @@ function load() {
   if (!db || !Array.isArray(db.profiles)) db = {theme: 'zumrut', active: null, profiles: []};
   if (!db.profiles.length) { const p = newProfile('Benim Takvimim'); db.profiles.push(p); db.active = p.id; }
   if (!P()) db.active = db.profiles[0].id;
+  if (pruneHistory()) save();
+}
+/* Geçmiş sadece son 7 günü tutar; daha eskiler otomatik silinir */
+const HIST_DAYS = 7;
+function pruneHistory() {
+  const lim = Date.now() - HIST_DAYS * 864e5; let changed = false;
+  db.profiles.forEach(p => {
+    if (!Array.isArray(p.history)) { p.history = []; changed = true; return; }
+    const n = p.history.length;
+    p.history = p.history.filter(h => h && h.t >= lim);
+    if (p.history.length !== n) changed = true;
+  });
+  return changed;
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -229,7 +242,7 @@ function save() {
 function P() { return db.profiles.find(p => p.id === db.active); }
 function S() { return P().state; }
 function snap() { const p = P(); p.snaps[todayKey()] = JSON.stringify(p.state); }
-function log(text) { const p = P(); p.history.unshift({t: Date.now(), text}); if (p.history.length > 5000) p.history.length = 5000; }
+function log(text) { const p = P(); p.history.unshift({t: Date.now(), text}); pruneHistory(); if (p.history.length > 5000) p.history.length = 5000; }
 
 /* Geri alınabilir işlem: durumu değiştirir, geçmişe yazar */
 function act(text, fn) {
@@ -521,9 +534,11 @@ const PAGES = {
       <button class="danger" data-a="ctrDel" data-id="${id}">Sayacı sil</button>`];
   },
   history() {
+    if (pruneHistory()) save();
     const hs = P().history;
-    if (!hs.length) return ['Geçmiş', '<div class="empty"><div class="ico">🕘</div><p>Henüz bir işlem yapılmadı.</p></div>', true];
-    return ['Geçmiş', `<p class="hint" style="margin-top:-6px">Tam metni görmek için bir kayda dokunun.</p>` +
+    const note = `<div class="sec" style="display:flex;gap:10px;align-items:flex-start;border-color:var(--primary)"><span style="font-size:18px;line-height:1.3">📝</span><p class="hint" style="margin:0;color:var(--text)"><b>Not:</b> Geçmişte en fazla son <b>1 haftanın</b> işlemleri tutulur. 1 haftadan eski kayıtlar otomatik olarak silinir. Kaza sayılarınız bundan etkilenmez.</p></div>`;
+    if (!hs.length) return ['Geçmiş', note + '<div class="empty"><div class="ico">🕘</div><p>Son 1 haftada bir işlem yapılmadı.</p></div>', true];
+    return ['Geçmiş', note + `<p class="hint" style="margin:0 0 8px">Tam metni görmek için bir kayda dokunun.</p>` +
       hs.slice(0, ui.histN).map(h => `<div class="hi" data-a="hiToggle"><div class="ht">${stamp(h.t)}</div><div class="hx">${esc(h.text)}</div></div>`).join('') +
       (hs.length > ui.histN ? `<button class="secondary" data-a="histMore" style="margin-top:14px">Daha eski kayıtlar (${fmt(hs.length - ui.histN)})</button>` : ''), true];
   },
@@ -829,7 +844,7 @@ document.addEventListener('change', e => {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.profiles) || !d.profiles.length) throw 0;
         if (!confirm('Mevcut tüm veriler silinip yedek yüklensin mi?')) return;
-        db = d; if (!P()) db.active = db.profiles[0].id; ui.tab = 'namaz'; save(); closeAll(); render(); toast('Yedek geri yüklendi');
+        db = d; if (!P()) db.active = db.profiles[0].id; pruneHistory(); ui.tab = 'namaz'; save(); closeAll(); render(); toast('Yedek geri yüklendi');
       } catch (err) { toast('Bu dosya geçerli bir yedek değil'); }
     };
     r.readAsText(e.target.files[0]);
