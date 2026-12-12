@@ -125,6 +125,18 @@ input:focus{border-color:var(--primary)}
 .inl button{flex:none;width:auto;padding:12px 16px}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--primary);color:var(--on-primary)}
 
+/* kılavuz */
+.gd{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.gd summary{list-style:none;padding:15px 14px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.gd summary::-webkit-details-marker{display:none}
+.gd summary::after{content:"›";margin-left:auto;color:var(--muted);font-size:22px;transition:transform .2s}
+.gd[open] summary::after{transform:rotate(90deg)}
+.gd .gb{padding:0 16px 14px;line-height:1.6;font-size:15px;color:var(--text)}
+.gd .gb p{margin:0 0 10px}
+.gd .gb ol,.gd .gb ul{margin:0 0 10px;padding-left:22px}
+.gd .gb li{margin-bottom:6px}
+.gd .gb b{color:var(--text)}
+.gk{display:inline-block;background:var(--soft);color:var(--on-soft);border-radius:8px;padding:1px 8px;font-weight:700;font-size:14px;white-space:nowrap}
 /* geçmiş */
 .hi{padding:12px 4px;border-bottom:1px solid var(--line)}
 .ht{font-size:12px;color:var(--muted);margin-bottom:3px}
@@ -559,6 +571,7 @@ const PAGES = {
   settings() {
     const s = S();
     return ['Ayarlar', `
+      <button class="mi" data-a="go" data-p="guide" style="border-color:var(--primary)"><span class="e">📖</span><span class="t">Kullanım kılavuzu<small>Uygulamanın tüm özellikleri, adım adım</small></span>›</button>
       <button class="mi" data-a="go" data-p="cal"><span class="e">📅</span><span class="t">Takvim<small>Geçmiş günlerdeki durumunu gör, 1 aya kadar geri dön</small></span>›</button>
       <button class="mi" data-a="go" data-p="theme"><span class="e">🎨</span><span class="t">Tema<small>Beyaz, siyah veya zümrüt</small></span>›</button>
       <button class="mi" data-a="go" data-p="tabs"><span class="e">➕</span><span class="t">Yeni sekme<small>Zikir, sure vb. için sayaç sekmeleri (${s.tabs.length}/${MAX_TABS})</small></span>›</button>
@@ -646,6 +659,49 @@ const PAGES = {
       <button class="primary" data-a="exp">Yedek dosyasını indir</button></div>
       <div class="sec"><h3>Yedekten geri yükle</h3><p class="hint" style="margin:0 0 12px">Dikkat: mevcut tüm verilerin yerine yedekteki veriler gelir.</p>
       <label class="secondary" style="display:block">Yedek dosyası seç<input type="file" id="impF" accept=".json,application/json" class="hidden"></label></div>`, true];
+  },
+  guide() {
+    return ['Kullanım kılavuzu', `<p class="hint" style="margin:-6px 0 14px;font-size:15px">Merak ettiğiniz başlığa dokunun, açıklaması açılsın.</p><details class="gd"><summary><span>🌱</span>İlk kurulum: kaza borcunu hesaplama</summary><div class="gb"><p>Uygulamayı ilk açtığınızda kaza borcunuz hesaplanır. Bu ekran sadece bir kez gelir.</p>
+<ol><li><b>Takvim adı</b> yazın (örneğin adınız).</li>
+<li><b>Bulûğ çağına girdiğiniz tarihi</b> seçin. Tam bilmiyorsanız <b>“Bu tarihi tam bilmiyorum”</b>a dokunun; doğum tarihinizi ve bulûğa girdiğiniz yaşı yazın, tarih otomatik bulunur.</li>
+<li><b>Namazları düzenli kılmaya başladığınız tarihi</b> seçin.</li>
+<li>Kutuda kaç gün ve kaç vakit borcunuz olduğu görünür. <b>Hesapla ve Başla</b>’ya dokunun.</li></ol>
+<p><b>Manuel hesaplama:</b> Borcunuzu zaten biliyorsanız alttaki <span class="gk">Manuel hesaplamak istiyorum</span> düğmesiyle her vakit için sayıyı kendiniz yazabilirsiniz. “Hepsine aynı sayıyı yaz” kutusu tüm vakitleri tek seferde doldurur.</p>
+<p><b>Vitir:</b> Hanefî mezhebinde vitir vacip olduğundan kazası yapılır. İstemiyorsanız “Vitir namazını da takip et” işaretini kaldırın.</p></div></details><details class="gd"><summary><span>🕌</span>Namaz sekmesi</summary><div class="gb"><p>Her vakit için büyük sayı <b>kalan kaza</b>, yanındaki sayı <b>toplam borç</b>tur.</p>
+<ul><li><span class="gk">+1 kıldım</span> — Bir kaza namazı kıldığınızda basın. <b>Kalan 1 azalır</b>, toplam değişmez. (Örnek: toplam 1000, kalan 1000 → kalan 999 olur.)</li>
+<li><span class="gk">+1 borç</span> — Yeni bir namaz kazaya kalırsa basın. <b>Toplam borca 1 eklenir</b>, kalan da 1 artar.</li>
+<li><b>Bir vaktin üstüne dokunursanız</b> ayrıntılar açılır: toplam, kılınan, kalan ve yüzde. Buradan toplam borcu elle de düzeltebilirsiniz.</li></ul>
+<p>Bir vaktin kazası bitince <b>✓ Tamamlandı</b> yazar. Sonradan o vakitten yine kaza olursa, üstüne dokunup <b>+1 Kaza ekle</b> deyin; vakit tekrar takibe döner.</p></div></details><details class="gd"><summary><span>🌙</span>Oruç sekmesi</summary><div class="gb"><ol><li>Üstten <b>Oruç</b> sekmesine geçin.</li>
+<li>İlk seferde <span class="gk">+ Oruç kazası ekle</span>’ye dokunun ve kaç gün borcunuz olduğunu yazın.</li></ol>
+<ul><li><span class="gk">+1 Kaza tuttum</span> — Bir kaza orucu tuttuğunuzda basın, kalan 1 azalır.</li>
+<li><span class="gk">+1 Borç ekle</span> — Yeni bir oruç borcu olursa basın, toplam 1 artar.</li></ul>
+<p>Hepsi bitince <b>Tamamlandı</b> yazar; yeni borç olursa karta dokunup ekleyebilirsiniz.</p></div></details><details class="gd"><summary><span>📊</span>Tamamlanma yüzdesi</summary><div class="gb"><p>Namaz ve Oruç sekmelerinin en üstündeki büyük sayı, kazanızın <b>yüzde kaçını bitirdiğinizi</b> gösterir (örneğin %0,61). Her sekmede ayrı ayrı hesaplanır. Altındaki çubuk da ilerlemenizi gösterir.</p>
+<p>Küçük adımlar da sayılır: her kıldığınız namazla yüzde biraz daha artar.</p></div></details><details class="gd"><summary><span>↩️</span>Geri al tuşu</summary><div class="gb"><p>Sağ üstteki <b>üç tuştan en soldaki</b> (kıvrık ok) geri al tuşudur.</p>
+<p>Yanlışlıkla bir tuşa bastıysanız, buna dokunduğunuzda <b>son yaptığınız işlem geri alınır</b>. Art arda basarak birçok adım geri gidebilirsiniz. Namaz, oruç veya sayaç fark etmez.</p>
+<p>Ayrıca her işlemden sonra altta çıkan kısa bildirimdeki <span class="gk">Geri al</span> düğmesi de aynı işi yapar.</p></div></details><details class="gd"><summary><span>🕘</span>Geçmiş</summary><div class="gb"><p>Sağ üstteki <b>ortadaki tuş</b> (saat simgesi) geçmiştir. Yaptığınız <b>her işlem tarih ve saatiyle</b> burada yazılır; örneğin “Öğle namazı: 1 vakit kaza kılındı. Kalan: 999 / Toplam: 1000”.</p>
+<p>Yazı ekrana sığmazsa sonunda “…” görünür. <b>Kayda dokunursanız tamamı açılır.</b></p><p>Geçmişte <b>son 1 haftanın</b> işlemleri tutulur, daha eskileri otomatik silinir. Kaza sayılarınız bundan etkilenmez.</p></div></details><details class="gd"><summary><span>📅</span>Takvim</summary><div class="gb"><p><b>Ayarlar → Takvim</b>’den açılır. Uygulamayı kullanmaya başladığınız günden itibaren günleri ay ay gösterir.</p>
+<ul><li>Bir güne dokunun: o günün sonundaki durumunuz (namaz ve oruç yüzdeleri, kalanlar) görünür.</li>
+<li>Son <b>1 ay</b> içindeki bir günü seçtiyseniz <span class="gk">Bu günkü duruma geri dön</span> ile o günün sayılarına dönebilirsiniz. Fikrinizi değiştirirseniz geri al tuşu ile eski hâline gelir.</li>
+<li>1 aydan eski günler sadece görüntülenebilir.</li></ul>
+<p>Noktalı günler, kaydı olan günlerdir. Aylar arasında ‹ › oklarıyla geçebilirsiniz.</p></div></details><details class="gd"><summary><span>🎨</span>Tema (renkler)</summary><div class="gb"><p><b>Ayarlar → Tema</b>’den uygulamanın rengini seçin: <b>Beyaz</b>, <b>Siyah</b> veya <b>Zümrüt</b>. Butonlar, kartlar ve tüm ekran seçtiğiniz renge döner.</p></div></details><details class="gd"><summary><span>📿</span>Ek sekmeler: zikir ve sure sayaçları</summary><div class="gb"><p>Zikir, salavat, okuduğunuz sure gibi şeyleri saymak için kendi sekmenizi açabilirsiniz (<b>en fazla 3</b>).</p>
+<ol><li><b>Ayarlar → Yeni sekme</b>’ye girin, bir ad yazın (örneğin “Zikirler”) ve <b>Oluştur</b>’a dokunun. Sekme, Namaz ve Oruç’un yanına eklenir.</li>
+<li>Sekmenin içinde <span class="gk">+ Yeni sayaç ekle</span> ile sayaç oluşturun ve ad verin (örneğin “Salavat”).</li>
+<li>Sayacın yanındaki <span class="gk">+1</span> ve <span class="gk">−1</span> ile sayın.</li>
+<li><b>Sayacın üstüne dokunursanız</b> <span class="gk">+10</span> <span class="gk">+100</span> <span class="gk">−10</span> <span class="gk">−100</span> düğmeleri açılır; çok sayıyı bir seferde ekleyip çıkarabilirsiniz. Buradan adını, değerini düzenleyebilir veya sayacı silebilirsiniz.</li></ol>
+<p>Sekmenin adını değiştirmek veya sekmeyi silmek için yine <b>Ayarlar → Yeni sekme</b>’ye girin.</p></div></details><details class="gd"><summary><span>👥</span>Oturumlar: başkaları için takvim</summary><div class="gb"><p>Anneniz, babanız veya kardeşiniz için aynı telefonda <b>ayrı takvimler</b> tutabilirsiniz.</p>
+<ol><li><b>Ayarlar → Oturumlar</b>’a girin (ya da sol üstteki isme dokunun).</li>
+<li>“Yeni oturum” kutusuna bir isim yazın (<b>en fazla 20 harf</b>) ve <b>Oluştur</b>’a dokunun.</li>
+<li>Yeni takvim, kaza hesaplama ekranıyla başlar.</li></ol>
+<p>Hangi takvimin açık olduğu <b>sol üst köşede</b> yazar. Geçmek için sol üstteki isme dokunup <span class="gk">Geç</span> deyin. ✎ ile ismi değiştirebilir veya takvimi silebilirsiniz.</p></div></details><details class="gd"><summary><span>💾</span>Yedekleme</summary><div class="gb"><p>Bilgileriniz <b>sadece sizin telefonunuzda</b> saklanır; internete gönderilmez. Bu yüzden ara sıra yedek almanızı öneririz.</p>
+<ul><li><b>Ayarlar → Yedekleme → Yedek dosyasını indir</b>: tüm takvimler bir dosyaya kaydedilir (İndirilenler klasörüne).</li>
+<li>Telefon değiştirdiğinizde veya veriler silindiğinde: <b>Yedek dosyası seç</b> ile o dosyayı seçin, her şey geri gelir.</li></ul>
+<p>⚠️ Tarayıcının “site verilerini temizle” ayarı uygulamadaki bilgileri de siler. Öncesinde mutlaka yedek alın.</p></div></details><details class="gd"><summary><span>⚠️</span>Takvimi sıfırlama</summary><div class="gb"><p><b>Ayarlar → Takvimi sıfırla</b>, açık olan takvimin <b>bütün verilerini siler</b> ve kaza hesaplama ekranına döner. Diğer oturumlar etkilenmez.</p>
+<p>Yanlışlıkla olmasın diye kutuya <b>SIFIRLA</b> yazmanız ve son bir kez onaylamanız gerekir. <b>Bu işlem geri alınamaz</b>, önce yedek almanızı öneririz.</p></div></details><details class="gd"><summary><span>📱</span>Ana ekrana ekleme</summary><div class="gb"><p>Uygulamayı ana ekranınıza eklerseniz normal bir uygulama gibi <b>tam ekran</b> açılır ve <b>internet olmadan</b> da çalışır.</p>
+<ul><li><b>Android (Chrome):</b> sağ üstteki <b>⋮</b> → <b>Ana ekrana ekle</b> (veya <b>Uygulamayı yükle</b>) → <b>Ekle</b>.</li>
+<li><b>iPhone (Safari):</b> alttaki <b>Paylaş</b> simgesi (kare ve yukarı ok) → <b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</li></ul></div></details><details class="gd"><summary><span>❓</span>Sık sorulan sorular</summary><div class="gb"><p><b>Yanlış tuşa bastım, ne yapmalıyım?</b><br>Sağ üstteki geri al tuşuna (en soldaki) dokunun.</p>
+<p><b>Bilgilerimi başkası görebilir mi?</b><br>Hayır. Bilgiler sadece sizin telefonunuzda durur, hiçbir yere gönderilmez.</p>
+<p><b>Uygulama ücretli mi, üyelik gerekir mi?</b><br>Hayır. Ücretsizdir, üyelik ve reklam yoktur.</p>
+<p><b>Hesaplama yöntemi doğru mu?</b><br>Uygulama, bulûğdan namaza başladığınız güne kadar her gün için her vakitten bir kaza sayar. Kendi durumunuzla ilgili tereddüdünüz varsa bir din görevlisine danışabilirsiniz.</p></div></details>`, true];
   },
   about() {
     return ['Hakkında', `<div class="sec" style="text-align:center;padding:22px 18px">
